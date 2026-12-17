@@ -10,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/admin', '/admin/', '/payment/', '/upload/', '/profile/edit'],
     },
-    sitemap: `${siteConfig.appUrl}/sitemap.xml`,
+    sitemap: [`${siteConfig.appUrl}/sitemap.xml`, `${siteConfig.appUrl}/blogs/guides/sitemap.xml`],
   };
 }

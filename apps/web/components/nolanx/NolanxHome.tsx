@@ -243,6 +243,9 @@ export function NolanxHome() {
             </div>
           </section>
         </div>
+        <nav className="px-6 py-6 text-center text-sm" aria-label="Resources">
+          <a href="/blogs/guides/" className="underline">Filmmaking guides</a>
+        </nav>
       </ScrollArea>
     </div>
   );

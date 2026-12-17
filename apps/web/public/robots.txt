@@ -5,4 +5,5 @@ Allow: /
 
 # Site map
 # 站点地图
-Sitemap: https://reelmind.ai/sitemap.xml 
+Sitemap: https://nolanx.ai/sitemap.xml
+Sitemap: https://nolanx.ai/blogs/guides/sitemap.xml
