@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from services.config_service import config_service
@@ -9,6 +10,10 @@ from services.config_service import config_service
 
 def _truthy(value: Any) -> bool:
     return bool(str(value or "").strip()) if isinstance(value, str) else bool(value)
+
+
+def use_pixelrouter() -> bool:
+    return os.environ.get("NOLANX_MEDIA_PROVIDER", "").strip().lower() == "pixelrouter"
 
 
 def get_runtime_capability_flags() -> dict[str, bool]:
@@ -21,6 +26,8 @@ def get_runtime_capability_flags() -> dict[str, bool]:
     text_ready = _truthy(openrouter.get("api_key"))
     image_ready = text_ready and _truthy(fal_ai.get("api_key"))
     video_ready = text_ready and _truthy(reelmind.get("api_key"))
+    if use_pixelrouter():
+        image_ready = video_ready = text_ready and _truthy(os.environ.get("PIXELROUTER_API_KEY"))
     enhanced_storage_ready = all(
         _truthy(r2_storage.get(key))
         for key in ("account_id", "access_key_id", "secret_access_key", "bucket_name", "public_url")

@@ -8,6 +8,8 @@ from services.api_client_service import api_client_service
 from services.websocket_service import send_session_update
 from services.config_service import config_service
 from services.nolanx.runtime_capabilities import get_runtime_capability_flags
+from .pixelrouter import PixelRouterImage
+from services.nolanx.runtime_capabilities import use_pixelrouter
 from .img_generators import FalAIGenerator, MissingProviderConfigurationError
 from .aspect_ratio_utils import normalize_generation_aspect_ratio
 from .timeline_utils import build_review_event_from_asset, generate_file_id, create_keyframe_asset
@@ -22,6 +24,7 @@ class GenerateImageInputSchema(BaseModel):
 
 PROVIDERS = {
     'fal_ai': FalAIGenerator(),
+    'pixelrouter': PixelRouterImage(),
 }
 
 
@@ -46,10 +49,12 @@ async def generate_image(
     user_id = ctx.get('user_id', '')
     ctx['tool_call_id'] = tool_call_id
 
-    provider = 'fal_ai'
+    provider = 'pixelrouter' if use_pixelrouter() else 'fal_ai'
     provider_config = config_service.get_service_config('fal_ai') or {}
     model = provider_config.get('image_edit_model') if input_image else provider_config.get('image_model')
     model = model or ('openai/gpt-image-2' if input_image else 'openai/gpt-image-2')
+    if provider == 'pixelrouter':
+        model = 'auto'
     aspect_ratio = normalize_generation_aspect_ratio(aspect_ratio, default="1:1")
 
     generator = PROVIDERS.get(provider)
