@@ -176,3 +176,9 @@ Scan this QR code using the WhatsApp camera to join this group.
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=nolanx-ai/nolanx.ai&type=date&legend=top-left" />
  </picture>
 </a>
+
+## Optional Pixel Router backend for local agent tools
+
+Set `NOLANX_MEDIA_PROVIDER=pixelrouter` and `PIXELROUTER_API_KEY` in the agent environment and restart. The OpenRouter text key is still required. The image and video tools use text-only Auto routing. This mode skips ACP video delegation and implicit keyframes. Explicit references, edits, frame counts and first/last frame requests are rejected. Unset the provider variable to restore the default tools.
+
+Test with a sandbox key first. Samples are prerecorded and may differ in duration or aspect ratio. Live keys send prompts to Pixel Router and its selected provider and spend the key owner's balance. Set `PIXELROUTER_IMAGE_MAX_USD` (default 0.25) and `PIXELROUTER_VIDEO_MAX_USD` (default 2) per output. Some 15-second quotes may exceed that limit. Check activity before retrying after a timeout. Only use this process-wide setting in a trusted local deployment.

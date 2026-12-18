@@ -22,6 +22,8 @@ from .vid_generators import (
     ReelMindVideoGenerator,
     GeminiVeoVideoGenerator,
 )
+from .pixelrouter import PixelRouterVideo
+from services.nolanx.runtime_capabilities import use_pixelrouter
 from .aspect_ratio_utils import normalize_generation_aspect_ratio
 
 CANONICAL_VIDEO_DURATION_SECONDS = 15
@@ -45,6 +47,8 @@ async def _try_delegate_video_to_acp(
     input_videos: Optional[list[str]],
     frames: Optional[int],
 ) -> Optional[str]:
+    if use_pixelrouter():
+        return None
     phase_cfg = (_nolanx_phase_runtime_config().get("video_designer") or {})
     if not phase_cfg.get("enabled"):
         return None
@@ -141,6 +145,7 @@ class GenerateFirstLastFrameVideoInputSchema(BaseModel):
 
 def _build_providers() -> dict:
     providers = {
+        "pixelrouter": PixelRouterVideo(),
         'reelmind': ReelMindVideoGenerator(),
     }
 
@@ -326,9 +331,13 @@ async def generate_video(
         if not canvas_id or not session_id:
             raise ValueError("Canvas ID and Session ID are required")
 
-        # Force reelmind provider for agent calls - override any existing configuration
         video_model = {'provider': 'reelmind', 'model': 'dreamina-seedance-2-0-260128'}
         
+        if use_pixelrouter():
+            if input_image or input_images or input_videos or frames:
+                raise ValueError("Pixel Router supports text prompts only in this tool")
+            video_model = {"provider": "pixelrouter", "model": "auto"}
+
         # Get canvas data to find the image
         canvas = await api_client_service.get_canvas_data(canvas_id)
         if canvas is None:
@@ -358,13 +367,13 @@ async def generate_video(
         if primary_input_image_url:
             reference_image_urls.insert(0, primary_input_image_url)
 
-        if len(reference_image_urls) < 2:
+        if not use_pixelrouter() and len(reference_image_urls) < 2:
             reference_image_urls.extend(_get_recent_keyframe_urls(canvas_data, limit=4))
 
-        if len(reference_image_urls) < 2:
+        if not use_pixelrouter() and len(reference_image_urls) < 2:
             reference_image_urls.extend(list(reversed(_extract_image_urls_from_messages(messages)[-4:])))
 
-        if len(reference_image_urls) < 2:
+        if not use_pixelrouter() and len(reference_image_urls) < 2:
             last_message_image = extract_image_url_from_messages(messages)
             if last_message_image:
                 reference_image_urls.append(last_message_image)
@@ -530,6 +539,8 @@ async def generate_video_first_last_frame(
         if not canvas_id or not session_id:
             raise ValueError("Canvas ID and Session ID are required")
 
+        if use_pixelrouter():
+            raise ValueError("Pixel Router does not support the first/last frame tool")
         resolved_frames = int(frames) if isinstance(frames, int) and frames > 0 else None
         if resolved_frames is None and isinstance(frames, str) and frames.strip().isdigit():
             resolved_frames = int(frames.strip())
